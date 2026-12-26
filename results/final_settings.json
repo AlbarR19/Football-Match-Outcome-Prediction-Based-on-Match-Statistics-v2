@@ -1,0 +1,100 @@
+{
+  "random_forest": {
+    "without_xg": {
+      "windows": [
+        10
+      ],
+      "min_samples_leaf": 10,
+      "max_features": 0.2,
+      "max_depth": 6
+    },
+    "with_xg": {
+      "windows": [
+        10
+      ],
+      "min_samples_leaf": 80,
+      "max_features": 0.2,
+      "max_depth": null
+    }
+  },
+  "xgboost": {
+    "without_xg": {
+      "windows": [
+        5,
+        10
+      ],
+      "subsample": 0.6,
+      "reg_lambda": 5,
+      "n_estimators": 500,
+      "min_child_weight": 50,
+      "max_depth": 2,
+      "learning_rate": 0.01,
+      "colsample_bytree": 1.0
+    },
+    "with_xg": {
+      "windows": [
+        5,
+        10
+      ],
+      "subsample": 0.6,
+      "reg_lambda": 5,
+      "n_estimators": 500,
+      "min_child_weight": 50,
+      "max_depth": 2,
+      "learning_rate": 0.01,
+      "colsample_bytree": 1.0
+    }
+  },
+  "catboost": {
+    "without_xg": {
+      "windows": [
+        5,
+        10
+      ],
+      "rsm": 1.0,
+      "learning_rate": 0.01,
+      "l2_leaf_reg": 3,
+      "iterations": 800,
+      "depth": 3
+    },
+    "with_xg": {
+      "windows": [
+        5,
+        10
+      ],
+      "rsm": 1.0,
+      "learning_rate": 0.01,
+      "l2_leaf_reg": 3,
+      "iterations": 800,
+      "depth": 3
+    }
+  },
+  "logistic_regression": {
+    "without_xg": {
+      "windows": [
+        10
+      ],
+      "alpha": 1000
+    },
+    "with_xg": {
+      "windows": [
+        10
+      ],
+      "alpha": 1000
+    }
+  },
+  "ordered_logit": {
+    "without_xg": {
+      "windows": [
+        10
+      ],
+      "alpha": 300
+    },
+    "with_xg": {
+      "windows": [
+        10
+      ],
+      "alpha": 1000
+    }
+  }
+}
