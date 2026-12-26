@@ -1,0 +1,19 @@
+# Private: never commit
+data/
+scraper/
+.env
+
+# Local working notes
+/CLAUDE.md
+/docs/
+
+# Generated
+models/*.pkl
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+
+# System
+.DS_Store
+.Rhistory
