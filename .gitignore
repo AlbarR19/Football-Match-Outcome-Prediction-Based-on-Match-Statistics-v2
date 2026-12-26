@@ -1,6 +1,6 @@
 # Private: never commit
 data/
-scraper/
+data_processing/
 .env
 
 # Local working notes
