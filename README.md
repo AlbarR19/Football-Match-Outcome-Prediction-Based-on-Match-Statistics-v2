@@ -29,6 +29,24 @@ Final test on 2025/26: 1,752 matches from five leagues, run once with settings l
 - **An early gain did not last.** On the 2024/25 validation season, all five models were slightly better with xG (−0.0012 on average), but that was already within noise.
 - **What this does not show:** that xG is useless. Here it is added on top of Elo, Dixon-Coles, shots, shots on target and corners, which probably carry much of the same information.
 
+### Results per league
+
+These are the same 2025/26 predictions, split by league. Each score is the average of the five models. This split was added after the final test, so it describes the result and is not a separate test.
+
+| League | Matches | Accuracy, always home | Accuracy without xG | Accuracy with xG | Log loss without xG | Log loss with xG | Change in log loss with xG (95% interval) |
+|---|---|---|---|---|---|---|---|
+| Premier League | 380 | 42.6% | 47.7% | 48.6% | 1.0282 | 1.0280 | −0.0002 (−0.0039 to +0.0037) |
+| La Liga | 380 | 48.9% | 52.1% | 52.3% | 0.9759 | 0.9760 | +0.0001 (−0.0030 to +0.0032) |
+| Serie A | 380 | 38.9% | 52.0% | 52.4% | 0.9908 | 0.9923 | +0.0015 (−0.0015 to +0.0047) |
+| Bundesliga | 306 | 43.8% | 54.6% | 54.3% | 0.9668 | 0.9659 | −0.0009 (−0.0051 to +0.0033) |
+| Ligue 1 | 306 | 46.1% | 52.6% | 52.7% | 0.9806 | 0.9810 | +0.0004 (−0.0033 to +0.0042) |
+
+![Change in log loss when xG is added, for each league and season](results/figures/xg_effect_per_league.png)
+
+- **No league had a clear xG gain in both seasons.** The largest gain was in the Premier League in 2024/25 (−0.0038), where the interval only just excluded zero. With ten league and season combinations, one such result can happen by chance. In 2025/26 the Premier League change was only −0.0002.
+- **The Premier League was the hardest to predict in 2025/26.** It had the lowest accuracy and the highest log loss. The Bundesliga had the best scores, but in 2024/25 it had the worst, so one season does not show which league is easier.
+- **The models beat always picking the home team in every league.** The accuracy gain was smallest in La Liga, where home teams won 49% of matches.
+
 ### Other findings
 
 - **The combined features help.** Every model had a better log loss than Elo or Dixon-Coles alone. In accuracy, Dixon-Coles alone was level with the best models.
@@ -114,6 +132,7 @@ To rerun everything, put your own data in `data/merged/all_matches.csv`, one row
 python -m src.build_dataset   # build the pre-match features
 python -m src.train           # tune and train every model
 python -m src.evaluate        # score them on 2024/25
+python -m src.per_league      # split the saved predictions by league
 python -m src.plots           # draw the charts
 ```
 

@@ -18,11 +18,15 @@ NAMES = {"random_forest": "Random Forest", "xgboost": "XGBoost", "catboost": "Ca
          "logistic_regression": "Logistic regression", "ordered_logit": "Ordered logit",
          "average of all models": "Average of all five", "dixon_coles": "Dixon-Coles alone",
          "elo_only": "Elo only", "always_home": "Always home"}
+LEAGUES = {"EPL": "Premier League", "La_liga": "La Liga", "Serie_A": "Serie A",
+           "Bundesliga": "Bundesliga", "Ligue_1": "Ligue 1"}
 
 plt.rcParams.update({"font.family": "sans-serif", "font.size": 11, "text.color": INK,
                      "font.sans-serif": ["Helvetica Neue", "Arial", "DejaVu Sans"],
                      "axes.edgecolor": GRID, "xtick.color": SECONDARY, "ytick.color": INK,
                      "axes.labelcolor": SECONDARY})
+
+SEASONS = [("validation", "2024/25 (validation)", BLUE, -0.15), ("test", "2025/26 (final test)", ORANGE, 0.15)]
 
 
 def start(title, subtitle, height):
@@ -43,28 +47,52 @@ def save(fig, name):
     plt.close(fig)
 
 
+def effect_axes(title, subtitle, height, limit):
+    fig, ax = start(title, subtitle, height)
+    ax.axvline(0, color=SECONDARY, linewidth=1.5, linestyle=(0, (6, 4)), zorder=1)
+    ax.set_xlim(-limit, limit)
+    ax.set_xticks([-limit, -limit / 2, 0, limit / 2, limit],
+                  [f"−{limit}", f"−{limit / 2}", "0", f"+{limit / 2}", f"+{limit}"])
+    ax.text(-0.03 * limit, -0.6, "better with xG", ha="right", color=SECONDARY, fontsize=10)
+    ax.text(0.03 * limit, -0.6, "worse with xG", ha="left", color=SECONDARY, fontsize=10)
+    return fig, ax
+
+
+def season_legend(fig, ax):
+    fig.legend(*ax.get_legend_handles_labels(), loc="lower center", bbox_to_anchor=(0.585, 0.0), ncol=2,
+               frameon=False, handletextpad=0.3)
+
+
 def xg_effect():
-    fig, ax = start("Adding xG made no clear difference",
-                    "Change in log loss when the xG features are added, with 95% intervals", 4.7)
-    seasons = [("validation", "2024/25 (validation)", BLUE, -0.15), ("test", "2025/26 (final test)", ORANGE, 0.15)]
-    for prefix, label, color, offset in seasons:
+    fig, ax = effect_axes("Adding xG made no clear difference",
+                          "Change in log loss when the xG features are added, with 95% intervals", 4.7, 0.004)
+    for prefix, label, color, offset in SEASONS:
         effects = pd.read_csv(RESULTS_DIR / f"{prefix}_xg_effect.csv")
         rows = [i + offset + (0.35 if m.startswith("average") else 0) for i, m in enumerate(effects["model"])]
         ax.hlines(rows, effects["low_95"], effects["high_95"], color=color, linewidth=2)
         ax.scatter(effects["log_loss_change_with_xg"], rows, s=64, color=color, edgecolor="white",
                    linewidth=1.5, zorder=3, label=label)
-    ax.axvline(0, color=SECONDARY, linewidth=1.5, linestyle=(0, (6, 4)), zorder=1)
     ticks = [i + (0.35 if m.startswith("average") else 0) for i, m in enumerate(effects["model"])]
     ax.set_yticks(ticks, [NAMES[m] for m in effects["model"]])
     ax.get_yticklabels()[-1].set_fontweight("bold")
     ax.set_ylim(ticks[-1] + 0.5, -0.95)
-    ax.set_xlim(-0.004, 0.004)
-    ax.set_xticks([-0.004, -0.002, 0, 0.002, 0.004], ["−0.004", "−0.002", "0", "+0.002", "+0.004"])
-    ax.text(-0.00012, -0.6, "better with xG", ha="right", color=SECONDARY, fontsize=10)
-    ax.text(0.00012, -0.6, "worse with xG", ha="left", color=SECONDARY, fontsize=10)
-    fig.legend(*ax.get_legend_handles_labels(), loc="lower center", bbox_to_anchor=(0.585, 0.0), ncol=2,
-               frameon=False, handletextpad=0.3)
+    season_legend(fig, ax)
     save(fig, "xg_effect.png")
+
+
+def xg_effect_per_league():
+    fig, ax = effect_axes("No league had a clear xG gain in both seasons",
+                          "Change in log loss with xG, averaged over the five models, with 95% intervals", 4.4, 0.008)
+    for prefix, label, color, offset in SEASONS:
+        leagues = pd.read_csv(RESULTS_DIR / f"{prefix}_per_league.csv").set_index("league").loc[list(LEAGUES)]
+        rows = [i + offset for i in range(len(leagues))]
+        ax.hlines(rows, leagues["low_95"], leagues["high_95"], color=color, linewidth=2)
+        ax.scatter(leagues["log_loss_change_with_xg"], rows, s=64, color=color, edgecolor="white",
+                   linewidth=1.5, zorder=3, label=label)
+    ax.set_yticks(range(len(LEAGUES)), LEAGUES.values())
+    ax.set_ylim(len(LEAGUES) - 0.5, -0.95)
+    season_legend(fig, ax)
+    save(fig, "xg_effect_per_league.png")
 
 
 def models_against_baselines():
@@ -92,5 +120,6 @@ def models_against_baselines():
 
 if __name__ == "__main__":
     xg_effect()
+    xg_effect_per_league()
     models_against_baselines()
     print(f"Charts saved to {FIGURES}")
