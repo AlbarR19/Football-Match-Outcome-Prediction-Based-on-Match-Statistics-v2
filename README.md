@@ -74,7 +74,7 @@ Dixon-Coles is also used on its own as a benchmark. It only uses goals, so it ha
 
 To keep the comparison fair, every model got the same number of tuning tries with and without xG. Each try was trained on past seasons and scored on the next one. Before the final test, the models were retrained on 2018/19 to 2024/25. Scores for the tree-based models are averages over 10 random seeds.
 
-Automated tests check for leakage by scrambling every statistic from a given date onward and confirming that no feature up to and including that date changes.
+Automated tests check for leakage. They scramble every statistic from a given date onward. They then check that no feature up to and including that date changes.
 
 ## Limitations
 
@@ -102,7 +102,7 @@ On macOS, XGBoost also needs OpenMP: `brew install libomp`.
 
 ## Run
 
-The tests work without the dataset; the ones that need it are skipped.
+The tests work without the dataset. Tests that need it are skipped.
 
 ```bash
 python -m pytest
